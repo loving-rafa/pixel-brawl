@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Brawl</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="480" height="270" aria-label="Pixel Brawl stage"></canvas>
+
+  <div id="controls" hidden>
+    <button id="controlsBtn" aria-expanded="false" aria-controls="keys"></button>
+    <div id="keys"></div>
+  </div>
+
+  <section id="menu">
+    <canvas id="logo" width="150" height="34" role="img" aria-label="Pixel Brawl"></canvas>
+    <div id="fighters" role="group" aria-label="Choose your fighter"></div>
+    <div class="cols">
+      <div>
+        <label class="row">Name <input id="name" maxlength="8" autocomplete="off" spellcheck="false"></label>
+        <button id="arcade" class="main">Single player</button>
+        <button id="solo">Quick fight vs bots</button>
+        <button id="couch">2 players, one keyboard</button>
+        <button id="host">Host online game</button>
+        <form id="joinForm" class="row">
+          <input id="code" maxlength="5" placeholder="CODE" aria-label="Room code" autocomplete="off" spellcheck="false">
+          <button>Join</button>
+        </form>
+      </div>
+      <dl>
+        <dt>Move</dt><dd>WASD or arrows</dd>
+        <dt>Jump</dt><dd>W, up or space (x2)</dd>
+        <dt>Attack</dt><dd>F or I (hold to charge)</dd>
+        <dt>Special</dt><dd>G or O</dd>
+        <dt>Shield</dt><dd>H or P (+ move: dodge)</dd>
+      </dl>
+    </div>
+    <p class="help">Add a direction to attack or special for a different move.<br><b>Up + special</b> saves you when you are falling off.</p>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+
+<nav id="bar" hidden>
+  <button id="room" hidden title="Copy invite"></button>
+  <button id="p2" hidden title="Change player 2's fighter"></button>
+  <button id="bots"></button>
+  <button id="mute"></button>
+  <button id="leave">Leave</button>
+</nav>
+
+<div id="touch" hidden>
+  <div class="pad"><button data-bit="4" class="u">▲</button><button data-bit="1" class="l">◀</button><button data-bit="2" class="r">▶</button><button data-bit="16" class="d">▼</button></div>
+  <div class="acts"><button data-bit="64">SHLD</button><button data-bit="32">SPCL</button><button data-bit="8">HIT</button></div>
+</div>
+
+<script src="js/sim.js"></script>
+<script src="js/view.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

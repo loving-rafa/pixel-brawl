@@ -1,0 +1,63 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #14101f; color: #f4ead2; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  font: bold 14px/1.5 "Courier New", ui-monospace, monospace; text-transform: uppercase;
+}
+#stage { position: relative; line-height: 0; }
+canvas { image-rendering: pixelated; }
+#game { display: block; box-shadow: 0 0 0 4px #000, 0 0 0 8px #3d2f56; }
+
+#menu {
+  position: absolute; inset: 0; line-height: 1.5; overflow: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 9px;
+  background: rgba(20, 16, 31, .84); padding: 10px;
+}
+#logo { width: 300px; max-width: 80%; flex: none; }
+.row { display: flex; align-items: center; gap: 8px; width: 280px; margin: 0; }
+button, input { font: inherit; text-transform: uppercase; color: inherit; border: 0; border-radius: 0; padding: 7px 12px; min-width: 0; }
+button { background: #4a3a6b; box-shadow: inset 0 -4px 0 #2e2347; cursor: pointer; }
+button:hover { background: #604c8a; }
+button:active { box-shadow: inset 0 4px 0 #2e2347; }
+button.main { background: #d9472f; box-shadow: inset 0 -4px 0 #96281a; }
+button.main:hover { background: #ee5b41; }
+button:disabled { opacity: .5; cursor: default; }
+input { background: #08060d; box-shadow: inset 0 0 0 2px #4a3a6b; flex: 1; width: 0; }
+input::placeholder { color: #8f80ab; }
+:focus-visible { outline: 3px solid #ffd23f; outline-offset: 1px; }
+#status { margin: 0; color: #ffd23f; text-align: center; max-width: 440px; }
+#status:empty { display: none; }
+.help { margin: 0; font-size: 12px; font-weight: normal; text-align: center; color: #c4b8da; }
+.help b { color: #fff; }
+
+#bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 8px 0; }
+#room { background: #1f7a5c; box-shadow: inset 0 -4px 0 #125040; }
+#room:hover { background: #279572; }
+
+#controls { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; line-height: 1.4; pointer-events: none; }
+#controlsBtn { pointer-events: auto; font-size: 12px; padding: 4px 9px 7px; }
+#keys { background: rgba(10, 7, 17, .78); font-size: 12px; font-weight: normal; padding: 3px 8px; }
+#keys span { display: inline-block; margin-left: 12px; }
+#keys b { color: #ffd23f; }
+#fighters { display: flex; gap: 8px; }
+#fighters button { width: 92px; padding: 6px 4px 8px; font-size: 12px; line-height: 1.2; }
+#fighters button[aria-pressed="true"] { background: #1f7a5c; box-shadow: inset 0 0 0 3px #ffd23f; }
+#fighters canvas { display: block; margin: 0 auto 4px; width: 48px; height: 48px; }
+.cols { display: flex; gap: 26px; align-items: center; }
+.cols > div { display: flex; flex-direction: column; gap: 8px; width: 280px; }
+.cols .row { width: 100%; }
+dl { display: grid; grid-template-columns: auto auto; gap: 4px 12px; margin: 0; font-size: 12px; }
+dt { color: #ffd23f; } dd { margin: 0; font-weight: normal; }
+
+#touch { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; }
+#touch button { width: 54px; height: 54px; padding: 0; font-size: 13px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad { display: grid; grid-template-columns: repeat(3, 54px); }
+.u { grid-area: 1 / 2; } .l { grid-area: 2 / 1; } .d { grid-area: 2 / 2; } .r { grid-area: 2 / 3; }
+.acts { display: flex; gap: 6px; }
+@media (max-width: 700px) {
+  #menu { position: fixed; }
+  #fighters button { width: 74px; }
+  .cols { flex-direction: column; gap: 12px; }
+}
