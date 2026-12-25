@@ -1,22 +1,10 @@
 // Pixel art, particles and sound.
 (function () {
-  const { STAGES, FIGHTERS, MOVES } = Sim;
+  const { STAGES, FIGHTERS, moveOf } = Sim;
   const W = 480, H = 270, OX = 240, OY = 172; // where the middle of the stage sits on screen
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 
-  const COLORS = [
-    { a: '#f28c28', b: '#b85a14', c: '#ffe0b0' }, // cat
-    { a: '#4fc14a', b: '#2d8038', c: '#d6f5a3' }, // frog
-    { a: '#4aa3f0', b: '#2866b0', c: '#ffd23f' }, // robot
-    { a: '#f07ab8', b: '#b0457f', c: '#ffd9ec' }, // bunny
-  ];
-  // k outline, a body, b shade, c accent, w white
-  const HEROES = [
-    ['..k......k..', '.kak....kak.', '.kaakkkkaak.', '.kaaaaaaaak.', '.kaawkaawkk.', '.kaawkaawkk.', '.kaaaacaaak.', '.kaaccccaak.', '.kbaccccabk.', '..kkkkkkkk..'],
-    ['............', '..kkk..kkk..', '.kawkkkawkk.', '.kawkaaawkk.', '.kaaaaaaaak.', '.kakaaaakak.', '.kaakkkkaak.', '.kaccccccak.', '.kbccccccbk.', '..kkkkkkkk..'],
-    ['.....cc.....', '.....kk.....', '..kkkkkkkk..', '.kaaaaaaaak.', '.kakkkkkkak.', '.kakwkkwkak.', '.kakkkkkkak.', '.kaaaaaaaak.', '.kbbaccabbk.', '..kkkkkkkk..'],
-    ['..kk..kk....', '.kack.kack..', '.kack.kack..', '.kaakkkaakk.', '.kaaaaaaaak.', '.kaawkaawkk.', '.kaawkaawkk.', '.kacaaaacak.', '.kbaaccaabk.', '..kkkkkkkk..'],
-  ];
+  const COLORS = Roster.ART; // sprites and colours live in fighters.js
   const THEMES = [
     { sky: '#2b2140', far: '#3b2e56', top: '#a08fb5', body: '#6b5b85', dark: '#4a3d62', plat: '#b9793f', platDark: '#7a4a25' },
     { sky: '#1d3b4a', far: '#28545a', top: '#6fcf4f', body: '#8a5a3c', dark: '#64402b', plat: '#c79a55', platDark: '#80592c' },
@@ -34,8 +22,8 @@
     const c = document.createElement('canvas'); c.width = s.width; c.height = s.height;
     const x = c.getContext('2d'); x.scale(-1, 1); x.drawImage(s, -s.width, 0); return c;
   };
-  const heroes = HEROES.map((h, i) => {
-    const right = sprite(h, { k: '#120c1c', w: '#ffffff', ...COLORS[i] });
+  const heroes = Roster.ART.map((art) => {
+    const right = sprite(art.r, { k: '#120c1c', w: '#ffffff', ...art });
     return { 1: right, [-1]: flip(right) };
   });
   const TAGS = ['#ff5d5d', '#5db4ff', '#ffd23f', '#6be36b']; // player colours P1-P4
@@ -109,6 +97,7 @@
     shot: () => beep(880, 180, .1, 'square', .03),
     hit: () => beep(300, 90, .14, 'sawtooth', .06),
     smash: () => { beep(500, 50, .28, 'sawtooth', .09); beep(120, 40, .25, 'square', .07); },
+    boom: () => { beep(160, 35, .35, 'sawtooth', .1); beep(90, 30, .3, 'square', .07); },
     swing: () => beep(420, 240, .06, 'triangle', .04),
     block: () => beep(700, 600, .06, 'square', .03),
     break: () => { beep(900, 80, .5, 'square', .07); },
@@ -132,6 +121,7 @@
       if (type === 'spark') burst(x, y, 5, ['#ffd23f', '#fff'], 1.2);
       if (type === 'block') burst(x, y, 6, ['#8fe0ff', '#fff'], 1.6);
       if (type === 'break') { burst(x, y, 30, ['#8fe0ff', '#fff'], 3); shake = 6; }
+      if (type === 'boom') { burst(x, y, 34, ['#ffd23f', '#f0583c', '#fff'], 3.2); shake = Math.max(shake, 5); }
       if (type === 'hit') { burst(x, y, 10, ['#fff', '#ffd23f'], 2.4); shake = Math.max(shake, 2); }
       if (type === 'smash') { burst(x, y, 24, ['#fff', '#ffd23f', '#f0583c'], 4); shake = Math.max(shake, 7); }
       if (type === 'ko') { // a beam from the edge back towards the stage
@@ -149,15 +139,21 @@
   function drawShot(s, now) {
     ctx.save(); ctx.translate(Math.round(s.x), Math.round(s.y));
     const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
-    if (s.char === 0) { R('#f0583c', -5, -5, 10, 10); R('#ffd23f', -3, -3, 6, 6); R('#fff', -1, -1, 3, 3); }
-    if (s.char === 1) { R('#8ff0c8', -5, -7, 10, 14); R('#8ff0c8', -7, -5, 14, 10); R('#2d8038', -5, -5, 10, 10); R('#fff', -4, -4, 3, 3); }
-    if (s.char === 2) { R('#6ff2ff', -12, -2, 24, 4); R('#fff', -10, -1, 20, 2); }
-    if (s.char === 3) { ctx.rotate(now / 60 * Math.sign(s.vx)); R('#f28c28', -6, -2, 10, 4); R('#4fc14a', 4, -3, 4, 6); }
+    const r = Math.round(s.r), way = Math.sign(s.vx) || 1, blink = Math.floor(now / 60) % 2;
+    if (s.kind === 'fire') { R('#f0583c', -5, -5, 10, 10); R('#ffd23f', -3, -3, 6, 6); R('#fff', -1, -1, 3, 3); }
+    if (s.kind === 'arrow') { ctx.rotate(Math.atan2(s.vy, s.vx)); R('#c79a55', -8, -1, 14, 2); R('#fff', 5, -2, 4, 4); R('#e8423f', -9, -2, 3, 4); }
+    if (s.kind === 'boomer') { ctx.rotate(now / 50); R('#ffd23f', -6, -6, 12, 4); R('#ffd23f', -6, -6, 4, 12); R('#e8423f', -6, -6, 4, 4); }
+    if (s.kind === 'bomb' || s.kind === 'mine') { const c = s.kind === 'bomb' ? '#2c3570' : '#2fa8a0'; R(c, -5, -3, 10, 7); R(c, -3, -5, 6, 11); R('#fff', -3, -3, 2, 2); R(blink ? '#ffd23f' : '#f0583c', 1, -8, 3, 3); }
+    if (s.kind === 'zap') { R('#fff6b8', -6, blink ? -3 : 0, 5, 3); R('#ffe93f', -2, blink ? 0 : -3, 5, 3); R('#fff6b8', 2, blink ? -3 : 0, 5, 3); }
+    if (s.kind === 'plasma') { R('#ffb03a', -r, -r + 2, r * 2, r * 2 - 4); R('#ffb03a', -r + 2, -r, r * 2 - 4, r * 2); R('#fff', -r + 3, -r + 3, r * 2 - 6, r * 2 - 6); }
+    if (s.kind === 'missile') { R('#d8d8e4', -5, -2, 10, 5); R('#c9508a', way > 0 ? 4 : -6, -1, 3, 3); R(blink ? '#ffd23f' : '#f0583c', way > 0 ? -9 : 6, -1, 4, 3); }
+    if (s.kind === 'laser') { R('#ff5d5d', -9, -1, 18, 3); R('#fff', -7, 0, 14, 1); }
+    if (s.kind === 'flame') { const k = 1 - s.life / 22, q = Math.round(3 + k * 5); R(k > .6 ? '#c43a2a' : '#f0583c', -q, -q, q * 2, q * 2); R('#ffd23f', -q + 2, -q + 2, q * 2 - 4, q * 2 - 4); }
     ctx.restore();
   }
 
   function drawFighter(p, now) {
-    const M = p.act && MOVES[p.act];
+    const M = p.act && moveOf(p), F = FIGHTERS[p.char], size = Sim.sizeOf(p), on = Sim.isActive(p);
     const moving = p.ground && Math.abs(p.vx) > .4 && !M;
     let tilt = 0, sx = 1, sy = 1, lunge = 0;
     if (p.stun > 0 && !p.ground) tilt = Math.floor(now / 60) * .8;
@@ -167,11 +163,13 @@
       if (p.act === 'sb' && p.t >= M.s && p.t < M.s + M.a) tilt = p.face * .5;
       if (p.act === 'nair' && p.t < M.s + M.a) tilt = p.t * .5 * p.face;
     } else if (!p.ground && !p.ledge) { sx = .93; sy = 1.07; } else if (moving && Math.floor(now / 80) % 2) sy = .94;
+    if (on && M.vx || on && M.aim) tilt = Math.floor(now / 40) * .8 * p.face; // tumbling dashes
+    if (M && (M.slide || (M.multi && !F.sword)) && on) sx = Math.cos(now / 45) > 0 ? 1 : -1; // spinning
     const wobble = p.chg > 0 && M && p.t < M.s ? Math.round(Math.random() * 2 - 1) : 0;
 
     ctx.save();
-    ctx.translate(Math.round(p.x + p.face * lunge) + wobble, Math.round(p.y) - 11);
-    ctx.rotate(tilt); ctx.scale(sx, sy);
+    ctx.translate(Math.round(p.x + p.face * lunge) + wobble, Math.round(p.y - 11 * size));
+    ctx.rotate(tilt); ctx.scale(sx * size, sy * size);
     if ((p.inv > 0 && Math.floor(now / 70) % 2) || (p.helpless && Math.floor(now / 120) % 2)) ctx.globalAlpha = .45;
     ctx.drawImage(heroes[p.char][p.face], -12, -13, 24, 20);
     ctx.fillStyle = '#120c1c';
@@ -180,15 +178,47 @@
     if (p.freeze > 0 || (p.chg > 0 && Math.floor(now / 50) % 2)) { ctx.globalAlpha = .45; ctx.fillStyle = '#fff'; ctx.fillRect(-10, -9, 20, 16); }
     ctx.restore();
 
+    // held weapons
+    if (F.sword && !p.ledge && !(p.stun > 0)) {
+      const hit = M && M.d, k = !hit ? 0 : p.t < M.s ? -1 : on ? (p.t - M.s) / M.a * 2 - 1 : 1;
+      let a = p.face > 0 ? -.45 : Math.PI + .45; // resting, held up and forward
+      if (hit) {
+        const up = p.act === 'up' || p.act === 'uair', low = p.act === 'down' || p.act === 'dair';
+        a = p.act === 'ub' || p.act === 'nair' ? now / 35 : (up ? -Math.PI / 2 : low ? Math.PI / 2 : p.act === 'sb' ? Math.sin(now / 35) * .8 : 0) + k * (p.act === 'nb' ? .15 : 1);
+        if (p.face < 0) a = Math.PI - a;
+      }
+      if (M && M.counter) a = -Math.PI / 2;
+      for (let d = 8; d < 27; d += 2) {
+        ctx.fillStyle = d < 11 ? '#ffd23f' : M && M.counter && on ? '#8fe0ff' : d > 23 ? '#fff' : '#c9d4ea';
+        ctx.fillRect(Math.round(p.x + Math.cos(a) * d - 1), Math.round(p.y - 9 + Math.sin(a) * d - 1), 3, 3);
+      }
+    }
+    if (F.name === 'KIPPY' && p.act === 'sb') { // big hammer
+      const k = p.t < M.s ? -1.9 : on ? -1.9 + (p.t - M.s) / M.a * 2.2 : .3, hx = p.x + Math.cos(k) * 22 * p.face, hy = p.y - 10 + Math.sin(k) * 22;
+      for (let d = 4; d < 20; d += 3) { ctx.fillStyle = '#c79a55'; ctx.fillRect(Math.round(p.x + Math.cos(k) * d * p.face - 1), Math.round(p.y - 10 + Math.sin(k) * d - 1), 3, 3); }
+      ctx.fillStyle = '#e0604f'; ctx.fillRect(Math.round(hx - 7), Math.round(hy - 7), 14, 14); ctx.fillStyle = '#ffd23f'; ctx.fillRect(Math.round(hx - 7), Math.round(hy - 2), 14, 4);
+    }
+    if (on && M.pull) for (let i = 0; i < 9; i++) { // air rushing in
+      const d = M.pull - (now / 5 + i * 23) % M.pull;
+      ctx.fillStyle = i % 2 ? '#fff' : '#d9c8ff'; ctx.fillRect(Math.round(p.x + p.face * (8 + d)), Math.round(p.y - 10 + ((i * 7) % 21 - 10) * d / M.pull), 5, 1);
+    }
+    if (on && M.armor) { ctx.fillStyle = '#8a8a99'; ctx.fillRect(Math.round(p.x - 13), Math.round(p.y - 22), 26, 22); ctx.fillStyle = '#b9b9c6'; ctx.fillRect(Math.round(p.x - 10), Math.round(p.y - 20), 12, 4); }
+    if (on && M.bolt) for (let y = -134; y < 0; y += 6) {
+      const j = Math.round(Math.random() * 8 - 4);
+      ctx.fillStyle = '#ffe93f'; ctx.fillRect(Math.round(p.x) - 5 + j, Math.round(p.y) + y, 10, 6); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(p.x) - 2 + j, Math.round(p.y) + y, 4, 6);
+    }
+    if (on && M.reflect && M.both) { ctx.strokeStyle = '#6ff2ff'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 7; i++) ctx.lineTo(p.x + Math.cos(i * Math.PI / 3) * 21, p.y - 11 + Math.sin(i * Math.PI / 3) * 19); ctx.stroke(); }
+    if (p.act === 'nb' && M.shot === 'plasma' && p.chg) { const q = 3 + Math.round(p.chg / 11); ctx.fillStyle = '#ffb03a'; ctx.fillRect(Math.round(p.x + p.face * 15 - q), Math.round(p.y - 11 - q), q * 2, q * 2); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(p.x + p.face * 15 - q / 2), Math.round(p.y - 11 - q / 2), q, q); }
+
     // swoosh over the exact area that can hit
     const box = Sim.hitbox(p);
-    if (box) {
+    if (box && !M.bolt && !M.armor && !(M.reflect && M.both)) {
       const k = (p.t - M.s) / M.a, cx = box.x + box.w / 2, cy = box.y + box.h / 2;
       ctx.globalAlpha = .9 - k * .6;
       for (let i = 0; i < 12; i++) {
         const a = p.act === 'up' || p.act === 'uair' ? Math.PI * (1 + i / 11) : p.act === 'down' || p.act === 'db' || p.act === 'dair' ? Math.PI * i / 11
           : M.both ? Math.PI * 2 * i / 12 + p.t * .6 : (p.face > 0 ? -1.3 + i * .24 : Math.PI + 1.3 - i * .24);
-        ctx.fillStyle = i % 3 ? '#fff' : p.char === 0 ? '#ffb03a' : COLORS[p.char].a;
+        ctx.fillStyle = i % 3 ? '#fff' : COLORS[p.char].a;
         const q = i < 4 || i > 8 ? 3 : 4;
         ctx.fillRect(Math.round(cx + Math.cos(a) * box.w * .46 - q / 2), Math.round(cy + Math.sin(a) * box.h * .46 - q / 2), q, q);
       }
@@ -225,8 +255,8 @@
     for (const p of up) {
       drawFighter(p, now);
       const tag = p.name === 'CPU' ? 'CPU' : p.name;
-      centered(tag, p.x, p.y - 34, p.id === myId ? '#fff' : TAGS[p.id]);
-      ctx.fillStyle = TAGS[p.id]; ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 27, 5, 1); ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 26, 3, 1);
+      centered(tag, p.x, p.y - 34 * Math.max(1, Sim.sizeOf(p)), p.id === myId ? '#fff' : TAGS[p.id]);
+      ctx.fillStyle = TAGS[p.id]; ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y - 27 * Math.max(1, Sim.sizeOf(p))), 5, 1); ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y - 27 * Math.max(1, Sim.sizeOf(p))) + 1, 3, 1);
     }
     bits = bits.filter((b) => {
       b.x += b.vx * dt; b.y += b.vy * dt; b.vy += .06 * dt; b.life -= dt;
@@ -273,7 +303,7 @@
   // logo
   const lc = document.getElementById('logo').getContext('2d');
   text(lc, 'PIXEL', 0, 2, '#ffd23f', 3); text(lc, 'BRAWL', 63, 17, '#f0583c', 3);
-  lc.drawImage(heroes[0][1], 70, 2); lc.drawImage(heroes[3][-1], 86, 2); lc.drawImage(heroes[1][1], 22, 21); lc.drawImage(heroes[2][-1], 40, 21);
+  [[0, 66, 2], [4, 82, 2], [8, 98, 2], [6, 114, 2], [2, 2, 21], [3, 17, 21], [7, 32, 21], [9, 47, 21]].forEach(([c, x, y]) => lc.drawImage(heroes[c][1], x, y));
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;

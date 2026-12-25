@@ -107,12 +107,12 @@
 
   // Single player: five fights, each harder than the last. Lose and you retry the same fight.
   $('arcade').onclick = () => {
-    const name = myName(), rivals = [0, 1, 2, 3].filter((c) => c !== char);
+    const name = myName(), rivals = FIGHTERS.map((_, c) => c).filter((c) => c !== char).sort(() => Math.random() - .5);
     const fights = [
       { chars: [rivals[0]], level: 1 },
       { chars: [rivals[1]], level: 2 },
-      { chars: [rivals[0], rivals[2]], level: 2 },
-      { chars: [rivals[2]], level: 3 },
+      { chars: [rivals[2], rivals[3]], level: 2 },
+      { chars: [rivals[4]], level: 3 },
       { chars: [char], level: 4, name: 'SHADOW' }, // last fight: yourself
     ];
     let round = 0;
@@ -187,7 +187,7 @@
     $('room').blur();
   };
   $('bots').onclick = () => { bots = (bots + 1) % 4; game.setBots(bots); showBar(); $('bots').blur(); };
-  $('p2').onclick = () => { char2 = (char2 + 1) % 4; locals[1].char = char2; showBar(); $('p2').blur(); };
+  $('p2').onclick = () => { char2 = (char2 + 1) % FIGHTERS.length; locals[1].char = char2; showBar(); $('p2').blur(); };
   $('mute').onclick = () => { View.toggleMute(); showBar(); $('mute').blur(); };
   $('leave').onclick = () => toMenu();
   addEventListener('pagehide', () => { if (net) net.close(); });
@@ -270,14 +270,20 @@
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   try { $('name').value = localStorage.getItem('pb-name') || ''; } catch (e) {}
-  try { char = Math.min(3, Math.max(0, +localStorage.getItem('pb-char') || 0)); } catch (e) {}
+  try { char = Math.min(FIGHTERS.length - 1, Math.max(0, +localStorage.getItem('pb-fighter') || 0)); } catch (e) {}
   FIGHTERS.forEach((f, i) => {
     const b = document.createElement('button');
-    b.append(View.portrait(i), f.name, document.createElement('br'), ['All-round', 'High jump', 'Heavy', 'Speedy'][i]);
+    b.append(View.portrait(i), f.name);
     b.type = 'button';
     b.onclick = () => {
-      char = i; try { localStorage.setItem('pb-char', i); } catch (e) {}
+      char = i; try { localStorage.setItem('pb-fighter', i); } catch (e) {}
       [...$('fighters').children].forEach((c, k) => c.setAttribute('aria-pressed', k === char));
+      const list = f.specials.map((move, n) => {
+        const line = document.createElement('span'), key = document.createElement('b');
+        key.textContent = ['G', 'Side+G', 'Up+G', 'Down+G'][n]; line.append(key, ' ' + move); return line;
+      });
+      const title = document.createElement('strong'); title.textContent = f.name + ': ' + f.desc;
+      $('moves').replaceChildren(title, ...list);
     };
     $('fighters').append(b);
   });

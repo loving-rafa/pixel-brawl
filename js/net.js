@@ -3,7 +3,7 @@
 (function () {
   const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
   const HASH = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';
-  const PREFIX = 'pixelbrawl-v2-', LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+  const PREFIX = 'pixelbrawl-v3-', LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
   const SILENCE = 8000; // ms without any message before we call it a disconnect
   let loading = null;
 
