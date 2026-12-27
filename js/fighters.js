@@ -17,14 +17,14 @@
         db: { s: 8, a: 26, r: 14, d: 3, b: 1.3, g: 0.006, ang: 80, x: 0, y: -11, w: 46, h: 24, multi: 7, both: 1, slide: 1.6, last: { d: 5, b: 2.6, g: 0.035, ang: 55 } } } },
 
     { name: 'LINUS', desc: 'Sword and gadgets', specials: ['Bow (charge)', 'Boomerang', 'Spin slash', 'Bomb'], sword: 1,
-      weight: 1.03, run: 1.75, jump: 5.1, power: 0.98, reach: 1.22, moves: {
+      weight: 1.03, run: 1.75, jump: 5.1, power: 0.95, reach: 1.22, moves: {
         nb: { s: 12, a: 1, r: 16, d: 0, shot: 'arrow', c: 1, ca: 1, cm: 45 },
         sb: { s: 12, a: 1, r: 18, d: 0, shot: 'boomer' },
         ub: { s: 6, a: 22, r: 8, d: 9, b: 2.7, g: 0.034, ang: 65, x: 0, y: -12, w: 58, h: 24, vy: 6.6, both: 1 },
         db: { s: 14, a: 1, r: 16, d: 0, shot: 'bomb' } } },
 
     { name: 'KIPPY', desc: 'Floaty, five jumps', specials: ['Gulp (pulls in)', 'Big hammer', 'Rising chop', 'Boulder drop'], near: 1,
-      weight: 0.88, run: 1.75, jump: 4.6, jumps: 5, size: 0.86, fall: 2.6, power: 1.03, reach: 1.0, moves: {
+      weight: 0.88, run: 1.75, jump: 4.6, jumps: 5, size: 0.86, fall: 2.6, power: 1.0, reach: 1.0, moves: {
         nb: { s: 8, a: 26, r: 12, d: 10, b: 2.6, g: 0.036, ang: 48, x: 13, y: -10, w: 22, h: 22, pull: 85, late: 14 },
         sb: { s: 16, a: 6, r: 20, d: 15, b: 3, g: 0.052, ang: 45, x: 20, y: -16, w: 34, h: 36, c: 1, ca: 1, cm: 40 },
         ub: { s: 6, a: 24, r: 8, d: 8, b: 2.5, g: 0.032, ang: 75, x: 10, y: -14, w: 34, h: 40, vy: 6.4 },
@@ -38,7 +38,7 @@
         db: { s: 14, a: 9, r: 20, d: 12, b: 2.8, g: 0.044, ang: 82, x: 0, y: -66, w: 26, h: 136, both: 1, bolt: 1 } } },
 
     { name: 'DUNKY', desc: 'Huge ape, huge hits', specials: ['Wind-up punch (charge)', 'Skull bonk (cracks shields)', 'Spinning arms', 'Ground slap'], near: 1,
-      weight: 1.19, run: 1.85, jump: 5.2, size: 1.22, power: 1, reach: 1.1, slow: 3, moves: {
+      weight: 1.19, run: 1.85, jump: 5.2, size: 1.22, power: 1.05, reach: 1.1, slow: 2, moves: {
         nb: { s: 14, a: 6, r: 20, d: 12, b: 2.7, g: 0.045, ang: 40, x: 24, y: -14, w: 34, h: 26, c: 1, ca: 1, cm: 75 },
         sb: { s: 14, a: 6, r: 18, d: 10, b: 2.6, g: 0.03, ang: -60, x: 18, y: -16, w: 28, h: 32, crack: 3 },
         ub: { s: 5, a: 30, r: 8, d: 4, b: 1.9, g: 0.012, ang: 45, x: 0, y: -14, w: 62, h: 22, vy: 5.6, drift: 3.4, multi: 8, both: 1, last: { d: 5, b: 2.6, g: 0.032, ang: 45 } },
@@ -52,7 +52,7 @@
         db: { s: 6, a: 1, r: 14, d: 0, shot: 'mine', lift: 2.4 } } },
 
     { name: 'FENN', desc: 'Quick fox pilot', specials: ['Rapid laser', 'Blur dash', 'Fire dive (aim it)', 'Flash shield (reflects)'],
-      weight: 0.89, run: 2.4, jump: 5.7, fall: 3.6, power: 1, reach: 1.0, moves: {
+      weight: 0.89, run: 2.4, jump: 5.7, fall: 3.6, power: 1.06, reach: 1.0, moves: {
         nb: { s: 6, a: 1, r: 8, d: 0, shot: 'laser' },
         sb: { s: 12, a: 9, r: 16, d: 7, b: 2.4, g: 0.026, ang: 75, x: 0, y: -11, w: 32, h: 22, vx: 9, float: 1 },
         ub: { s: 14, a: 18, r: 8, d: 11, b: 2.7, g: 0.036, ang: 60, x: 0, y: -11, w: 34, h: 34, aim: 6.8, float: 1, both: 1, stall: 1 },

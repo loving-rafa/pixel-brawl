@@ -6,7 +6,7 @@
 
   let mode = 'menu';           // menu | local | host | guest
   let game = Sim.createGame(); // the real game (everyone except guests)
-  let locals = [], net = null, bots = 1, attempt = 0, char = 0, char2 = 1;
+  let locals = [], net = null, bots = 1, attempt = 0, char = 0, char2 = 1, map = -1, size = 'normal', mods = {};
   let guest = null;            // guest-only: { id, snaps, me, pending, seq, out }
   game.setBots(4);             // bots brawl behind the menu
 
@@ -73,7 +73,60 @@
     showControls();
   }
   $('controlsBtn').onclick = () => { toggleControls(); $('controlsBtn').blur(); };
+  // Map size and special modes. The host's choices apply to everyone in the room.
+  const options = () => ({ size, mods: { ...mods } });
+  function saveOptions() { try { localStorage.setItem('pb-options', JSON.stringify(options())); } catch (e) {} }
+  function setSize(s) {
+    size = s; saveOptions();
+    for (const b of $('sizes').children) b.setAttribute('aria-pressed', b.dataset.size === size);
+    setMap(map);
+  }
+  function toggleMode(m) {
+    if (mods[m]) delete mods[m]; else mods[m] = 1;
+    if (mods[m] && m === 'giant') delete mods.tiny;
+    if (mods[m] && m === 'tiny') delete mods.giant;
+    showModes(); saveOptions();
+  }
+  function showModes() { for (const b of $('modes').children) b.setAttribute('aria-pressed', !!mods[b.dataset.mode]); }
+  function buildOptions() {
+    try {
+      const o = JSON.parse(localStorage.getItem('pb-options') || '{}');
+      if (Object.hasOwn(Sim.SIZES, o.size)) size = o.size;
+      for (const m in Sim.MODES) if (o.mods && o.mods[m]) mods[m] = 1;
+    } catch (e) {}
+    for (const s in Sim.SIZES) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.size = s; b.textContent = s; b.onclick = () => setSize(s);
+      $('sizes').append(b);
+    }
+    for (const m in Sim.MODES) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.mode = m; b.textContent = Sim.MODES[m][0]; b.title = Sim.MODES[m][1]; b.onclick = () => toggleMode(m);
+      $('modes').append(b);
+    }
+    showModes(); setSize(size);
+  }
+
+  // Map picker: -1 is random. During a match it changes which map comes next.
+  const mapName = () => (map < 0 ? 'Random' : Sim.STAGES[map].name);
+  function setMap(n) {
+    const count = Sim.STAGES.length;
+    map = (n + 1 + count + 1) % (count + 1) - 1;
+    try { localStorage.setItem('pb-map', map); } catch (e) {}
+    $('mapName').textContent = mapName();
+    $('mapAbout').textContent = map < 0 ? 'a surprise each match' : Sim.STAGES[map].about || 'no tricks';
+    const c = $('mapPic').getContext('2d');
+    if (map >= 0) c.drawImage(View.preview(map, size), 0, 0);
+    else Sim.STAGES.slice(0, 9).forEach((_, i) => c.drawImage(View.preview(i, size), i % 3 * 40, Math.floor(i / 3) * 23, 40, 23));
+    if (mode !== 'menu' && mode !== 'guest') { game.choose(map); showBar(); }
+  }
+  $('mapPrev').onclick = () => setMap(map - 1);
+  $('mapNext').onclick = () => setMap(map + 1);
+  $('nextMap').onclick = () => { setMap(map + 1); $('nextMap').blur(); };
+
   function showBar() {
+    $('nextMap').hidden = mode === 'guest' || !!game.next;
+    $('nextMap').textContent = 'Next map: ' + mapName();
     $('room').hidden = mode !== 'host';
     $('bots').hidden = mode === 'guest' || !!game.next;
     $('bots').textContent = 'Bots: ' + bots;
@@ -99,7 +152,8 @@
     $('menu').hidden = false; $('bar').hidden = true; $('touch').hidden = true; $('controls').hidden = true;
   }
   function newGame(names) {
-    game = Sim.createGame();
+    game = Sim.createGame(null, options());
+    game.choose(map); game.stage = game.upNext; game.choose(map);
     locals = names.map((n, i) => game.add(n, 'local', i ? char2 : char));
     game.setBots(bots);
   }
@@ -116,11 +170,12 @@
       { chars: [char], level: 4, name: 'SHADOW' }, // last fight: yourself
     ];
     let round = 0;
+    const maps = Sim.STAGES.map((_, i) => i).sort(() => Math.random() - .5);
     const isMe = (id) => locals[0] && id === locals[0].id;
     function fight() {
       const f = fights[round];
-      game = Sim.createGame();
-      game.stage = round % Sim.STAGES.length;
+      game = Sim.createGame(null, options());
+      game.stage = maps[round];
       locals = [game.add(name, 'local', char)];
       for (const c of f.chars) game.add(f.name || FIGHTERS[c].name, 'bot', c).level = f.level;
       game.label = 'FIGHT ' + (round + 1) + ' OF ' + fights.length;
@@ -202,13 +257,13 @@
     if (!me) return;
     g.me = { ...me, hits: [...me.hits] };
     g.pending = g.pending.filter((q) => q[0] > me.ack);
-    if (!me.dead && me.stocks > 0) for (const q of g.pending) Sim.step(g.me, q[1], m.s.stage, []);
+    if (!me.dead && me.stocks > 0) for (const q of g.pending) Sim.step(g.me, q[1], m.s, []);
   }
   function guestTick() {
     const inp = mine(), q = [++guest.seq, inp];
     guest.pending.push(q); guest.out.push(q);
     if (guest.pending.length > 120) guest.pending.shift();
-    if (guest.me && !guest.me.dead && guest.me.stocks > 0) Sim.step(guest.me, inp, guest.snaps[guest.snaps.length - 1].s.stage, []);
+    if (guest.me && !guest.me.dead && guest.me.stocks > 0) Sim.step(guest.me, inp, guest.snaps[guest.snaps.length - 1].s, []);
     if (guest.out.length >= 2) { net.send({ t: 'i', q: guest.out }); guest.out = []; }
   }
   // Everyone else is drawn slightly in the past, blended between two host updates.
@@ -227,7 +282,7 @@
     });
     const now = snaps[snaps.length - 1].s;
     return {
-      stage: now.stage, winner: now.winner,
+      stage: now.stage, size: now.size, mods: now.mods, upNext: now.upNext, hazard: now.hazard, winner: now.winner,
       players: blend(A.s.players, B.s.players).map((p) => (p.id === guest.id && guest.me ? guest.me : p)),
       shots: blend(A.s.shots, B.s.shots),
     };
@@ -250,7 +305,9 @@
   let last = performance.now(), owed = 0;
   function pump() {
     const now = performance.now();
-    owed = Math.min(owed + (now - last) * 60 / 1000, 12); last = now;
+    const world = mode === 'guest' ? guest.snaps.length && guest.snaps[guest.snaps.length - 1].s : game;
+    const speed = world && world.mods.turbo ? 1.35 : 1;
+    owed = Math.min(owed + (now - last) * 60 / 1000 * speed, 12); last = now;
     while (owed >= 1) { owed--; tick(); }
   }
   // A worker keeps time even when the host switches tabs, so friends do not freeze.
@@ -288,6 +345,10 @@
     $('fighters').append(b);
   });
   $('fighters').children[char].click();
+  let saved = -1;
+  try { saved = parseInt(localStorage.getItem('pb-map') || '-1', 10); } catch (e) {}
+  setMap(saved >= -1 && saved < Sim.STAGES.length ? saved : -1);
+  buildOptions();
   $('name').placeholder = 'PLAYER';
   const room = new URLSearchParams(location.search).get('room');
   if (room) { $('code').value = room.slice(0, 5).toUpperCase(); status('Pick a name, then press Join.'); }

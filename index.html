@@ -31,6 +31,12 @@
           <button>Join</button>
         </form>
       </div>
+      <div class="side">
+      <div id="maps" role="group" aria-label="Choose a map">
+        <button id="mapPrev" type="button" aria-label="Previous map">◀</button>
+        <div aria-live="polite"><canvas id="mapPic" width="120" height="68"></canvas><strong id="mapName"></strong><span id="mapAbout"></span></div>
+        <button id="mapNext" type="button" aria-label="Next map">▶</button>
+      </div>
       <dl>
         <dt>Move</dt><dd>WASD or arrows</dd>
         <dt>Jump</dt><dd>W, up or space (x2)</dd>
@@ -38,7 +44,10 @@
         <dt>Special</dt><dd>G or O</dd>
         <dt>Shield</dt><dd>H or P (+ move: dodge)</dd>
       </dl>
+      </div>
     </div>
+    <div class="options"><strong>Map size</strong><div id="sizes" role="group" aria-label="Map size"></div></div>
+    <div class="options"><strong>Special modes</strong><div id="modes" role="group" aria-label="Special modes, pick any"></div></div>
     <p class="help">Add a direction to attack or special for a different move.<br><b>Up + special</b> saves you when you are falling off.</p>
     <p id="status" role="status"></p>
   </section>
@@ -47,6 +56,7 @@
 <nav id="bar" hidden>
   <button id="room" hidden title="Copy invite"></button>
   <button id="p2" hidden title="Change player 2's fighter"></button>
+  <button id="nextMap" title="Change the next map"></button>
   <button id="bots"></button>
   <button id="mute"></button>
   <button id="leave">Leave</button>
@@ -58,6 +68,7 @@
 </div>
 
 <script src="js/fighters.js"></script>
+<script src="js/stages.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/view.js"></script>
 <script src="js/net.js"></script>
